@@ -34,11 +34,14 @@ jobs:
       - name: Install CocoaPods
         run: |
           cd ios
+          rm -rf ~/.cocoapods/repos/trunk
+          pod repo add-cdn trunk 'https://cdn.cocoapods.org/'
           for i in 1 2 3; do
-            pod install --repo-update && break
+            pod install --repo-update && exit 0
             echo "pod install attempt $i failed, retrying..."
             sleep 5
           done
+          exit 1
 
       - name: Build iOS Runner.app (unsigned)
         run: flutter build ios --release --no-codesign
