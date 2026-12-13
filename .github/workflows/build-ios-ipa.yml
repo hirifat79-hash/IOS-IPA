@@ -23,11 +23,9 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Unpack iOS Core XCFramework
+      - name: Download iOS Core XCFramework
         run: |
-          if [ -f "ios/Frameworks/Libcore.xcframework.zip" ]; then
-            unzip -o -q "ios/Frameworks/Libcore.xcframework.zip" -d "ios/Frameworks/"
-          fi
+          make ios-libs
           ls -la ios/Frameworks/
 
       - name: Install Flutter dependencies
