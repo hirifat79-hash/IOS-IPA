@@ -42,7 +42,9 @@ jobs:
       - name: Package WireBox-iOS.ipa
         run: |
           mkdir -p build/ipa/Payload
-          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          APP_PATH=$(ls -d build/ios/iphoneos/*.app | head -n 1)
+          echo "Packaging $APP_PATH"
+          cp -R "$APP_PATH" build/ipa/Payload/WireBox.app
           cd build/ipa
           zip -r -y ../WireBox-iOS.ipa Payload
           ls -lh ../WireBox-iOS.ipa
