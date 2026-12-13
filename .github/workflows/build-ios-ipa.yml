@@ -34,7 +34,11 @@ jobs:
       - name: Install CocoaPods
         run: |
           cd ios
-          pod install --repo-update
+          for i in 1 2 3; do
+            pod install --repo-update && break
+            echo "pod install attempt $i failed, retrying..."
+            sleep 5
+          done
 
       - name: Build iOS Runner.app (unsigned)
         run: flutter build ios --release --no-codesign
