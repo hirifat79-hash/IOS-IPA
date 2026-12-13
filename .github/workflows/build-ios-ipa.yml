@@ -1,0 +1,57 @@
+name: Build WireBox iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-ios:
+    name: Build WireBox iOS IPA
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+          cache: true
+
+      - name: Unpack iOS Core XCFramework
+        run: |
+          if [ -f "ios/Frameworks/Libcore.xcframework.zip" ]; then
+            unzip -o -q "ios/Frameworks/Libcore.xcframework.zip" -d "ios/Frameworks/"
+          fi
+          ls -la ios/Frameworks/
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Install CocoaPods
+        run: |
+          cd ios
+          pod install --repo-update
+
+      - name: Build iOS Runner.app (unsigned)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package WireBox-iOS.ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa
+          zip -r -y ../WireBox-iOS.ipa Payload
+          ls -lh ../WireBox-iOS.ipa
+
+      - name: Upload WireBox-iOS.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WireBox-iOS-IPA
+          path: build/WireBox-iOS.ipa
+          retention-days: 30
