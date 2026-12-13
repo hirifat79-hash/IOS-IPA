@@ -140,7 +140,7 @@ final class HairpinBridge {
 
         for line in lines {
             let t = line.trimmingCharacters(in: .whitespacesAndNewlines)
-            if target == nullCheck(), t.lowercased().hasPrefix("socks://"),
+            if target == nil, t.lowercased().hasPrefix("socks://"),
                let parsed = parseSocksUri(t) {
                 target = parsed
                 rewritten.append("socks://127.0.0.1:\(localPort)#WireBox")
@@ -152,8 +152,6 @@ final class HairpinBridge {
         try? rewritten.joined(separator: "\n").write(toFile: outPath, atomically: true, encoding: .utf8)
         return found
     }
-
-    private static func nullCheck() -> BackendTarget? { nil }
 
     private static func parseSocksUri(_ uri: String) -> BackendTarget? {
         guard let schemeRange = uri.range(of: "://") else { return nil }
