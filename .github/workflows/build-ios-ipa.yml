@@ -10,7 +10,7 @@ on:
 jobs:
   build-ios:
     name: Build WireBox iOS IPA
-    runs-on: macos-latest
+    runs-on: macos-14
 
     steps:
       - name: Checkout repository
@@ -50,9 +50,6 @@ jobs:
           cp -R "$APP_PATH" build/ipa/Payload/WireBox.app
           find build/ipa/Payload/WireBox.app -name "_CodeSignature" -type d -exec rm -rf {} +
           find build/ipa/Payload/WireBox.app -name "*.dSYM" -type d -exec rm -rf {} +
-          strip -x build/ipa/Payload/WireBox.app/Hiddify || true
-          strip -x build/ipa/Payload/WireBox.app/PlugIns/HiddifyPacketTunnel.appex/HiddifyPacketTunnel || true
-          strip -x build/ipa/Payload/WireBox.app/PlugIns/HiddifyWidget.appex/HiddifyWidget || true
           cd build/ipa
           zip -9 -r -y ../WireBox-iOS.ipa Payload
           ls -lh ../WireBox-iOS.ipa
