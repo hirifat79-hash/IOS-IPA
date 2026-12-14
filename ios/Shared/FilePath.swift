@@ -16,9 +16,21 @@ public enum FilePath {
 public extension FilePath {
     static let groupName = "group.\(packageName)"
 
-    private static let defaultSharedDirectory: URL! = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: FilePath.groupName)
+    private static let defaultSharedDirectory: URL = {
+        if let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: FilePath.groupName) {
+            return url
+        }
+        if let bid = Bundle.main.bundleIdentifier,
+           let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.\(bid)") {
+            return url
+        }
+        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        try? FileManager.default.createDirectory(at: appSupport, withIntermediateDirectories: true)
+        return appSupport
+    }()
 
-    static let sharedDirectory = defaultSharedDirectory!
+    static let sharedDirectory = defaultSharedDirectory
 
     static let cacheDirectory = sharedDirectory
         .appendingPathComponent("Library", isDirectory: true)

@@ -40,7 +40,7 @@ jobs:
           pod install
 
       - name: Build iOS Runner.app (unsigned)
-        run: flutter build ios --release --no-codesign
+        run: flutter build ios --release --no-codesign --split-debug-info=build/ios-symbols
 
       - name: Package WireBox-iOS.ipa
         run: |
@@ -48,8 +48,13 @@ jobs:
           APP_PATH=$(ls -d build/ios/iphoneos/*.app | head -n 1)
           echo "Packaging $APP_PATH"
           cp -R "$APP_PATH" build/ipa/Payload/WireBox.app
+          find build/ipa/Payload/WireBox.app -name "_CodeSignature" -type d -exec rm -rf {} +
+          find build/ipa/Payload/WireBox.app -name "*.dSYM" -type d -exec rm -rf {} +
+          strip -x build/ipa/Payload/WireBox.app/Hiddify || true
+          strip -x build/ipa/Payload/WireBox.app/PlugIns/HiddifyPacketTunnel.appex/HiddifyPacketTunnel || true
+          strip -x build/ipa/Payload/WireBox.app/PlugIns/HiddifyWidget.appex/HiddifyWidget || true
           cd build/ipa
-          zip -r -y ../WireBox-iOS.ipa Payload
+          zip -9 -r -y ../WireBox-iOS.ipa Payload
           ls -lh ../WireBox-iOS.ipa
 
       - name: Upload WireBox-iOS.ipa Artifact
